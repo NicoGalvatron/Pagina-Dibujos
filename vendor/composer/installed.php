@@ -3,7 +3,7 @@
         'name' => 'codeigniter4/framework',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'd6fa0d4af34fe542a405ba297c2feaf21b3e4c1c',
+        'reference' => '9db9a1870c0615a7ebeb1dfcd2da2814a15f4d72',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -31,7 +31,7 @@
         'codeigniter4/framework' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'd6fa0d4af34fe542a405ba297c2feaf21b3e4c1c',
+            'reference' => '9db9a1870c0615a7ebeb1dfcd2da2814a15f4d72',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
