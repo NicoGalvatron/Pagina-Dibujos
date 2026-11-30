@@ -72,10 +72,6 @@ class Filters extends BaseFilters
      */
     public array $globals = [
         'before' => [
-            'before' => [
-                'csrf' => ['except' => ['donaciones/webhook']],
-            ],
-            // ...
             // 'honeypot',
             // 'csrf',
             // 'invalidchars',
@@ -110,6 +106,7 @@ class Filters extends BaseFilters
      *
      * @var array<string, array<string, list<string>>>
      */
-    public array $filters = [];
-    
+    public array $filters = [ 
+           'csrf' => ['before' => ['*', 'except' => ['donaciones/webhook']]],];
+
 }
