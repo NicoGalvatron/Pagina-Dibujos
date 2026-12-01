@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-// Forzamos la carga de Composer para que reconozca el SDK de Mercado Pago
+
 if (is_file(ROOTPATH . 'vendor/autoload.php')) {
     require_once ROOTPATH . 'vendor/autoload.php';
 }
@@ -30,7 +30,6 @@ class Donaciones extends BaseController
         MercadoPagoConfig::setRuntimeEnviroment(MercadoPagoConfig::LOCAL); // solo para probar
     }
 
-    // GET /donar
     public function index()
     {
         return view('donaciones/Donacionindex', [
@@ -40,8 +39,7 @@ class Donaciones extends BaseController
         ]);
     }
 
-    // Lee el monto que eligió el usuario y lo devuelve como número.
-    // Devuelve null si el dato no sirve.
+
     private function leerMonto(): ?float
     {
         $opcion = (string) $this->request->getPost('opcion');
@@ -49,31 +47,31 @@ class Donaciones extends BaseController
         if ($opcion === 'otro') {
             $texto = (string) $this->request->getPost('monto_libre');
         } elseif (in_array((int) $opcion, $this->config->montosSugeridos, true)) {
-            $texto = $opcion;          // eligió uno de los botones
+            $texto = $opcion;          
         } else {
-            return null;               // mandó un valor que no está en la lista
+            return null;               
         }
 
-        // Limpiamos lo que pueda haber escrito: "$ 1.500,50" -> "1500.50"
+
         $texto = str_replace(['$', ' '], '', trim($texto));
         if (str_contains($texto, ',')) {
-            $texto = str_replace('.', '', $texto);   // saca los puntos de miles
-            $texto = str_replace(',', '.', $texto);  // la coma decimal pasa a punto
+            $texto = str_replace('.', '', $texto);   
+            $texto = str_replace(',', '.', $texto);  
         }
 
         if (! is_numeric($texto)) {
             return null;
         }
 
-        return round((float) $texto, 2);   // Mercado Pago trabaja con 2 decimales
+        return round((float) $texto, 2);   
     }
 
-    // POST /donar
+
     public function crear()
     {
         $this->iniciarMercadoPago();
 
-        // 1. El monto: lo elige el usuario, pero lo controla el servidor
+        
         $monto = $this->leerMonto();
         $min   = $this->config->minimo;
         $max   = $this->config->maximo;
@@ -86,7 +84,7 @@ class Donaciones extends BaseController
                 "El monto tiene que estar entre \${$min} y \${$max}.");
         }
 
-        // 2. Los datos opcionales del donante
+  
         $reglas = [
             'nombre'  => 'permit_empty|max_length[100]',
             'email'   => 'permit_empty|valid_email|max_length[150]',
@@ -96,18 +94,18 @@ class Donaciones extends BaseController
             return redirect()->back()->withInput()->with('errores', $this->validator->getErrors());
         }
 
-        // 3. Guardamos la donación ANTES de ir a Mercado Pago
+     
         $donacionId = $this->donaciones->insert([
-            'usuario_id' => session('usuario_id'),     // null si no inició sesión
+            'usuario_id' => session('usuario_id'),    
             'nombre'     => trim((string) $this->request->getPost('nombre')) ?: null,
             'email'      => trim((string) $this->request->getPost('email')) ?: null,
             'mensaje'    => trim((string) $this->request->getPost('mensaje')) ?: null,
             'monto'      => $monto,
             'estado'     => 'creada',
         ]);
-  // 3. Guardamos la donación ANTES de ir a Mercado Pago
+
   $donacionId = $this->donaciones->insert([
-    'usuario_id' => session('usuario_id'),     // null si no inició sesión
+    'usuario_id' => session('usuario_id'),     
     'nombre'     => trim((string) $this->request->getPost('nombre')) ?: null,
     'email'      => trim((string) $this->request->getPost('email')) ?: null,
     'mensaje'    => trim((string) $this->request->getPost('mensaje')) ?: null,
@@ -115,14 +113,14 @@ class Donaciones extends BaseController
     'estado'     => 'creada',
 ]);
 
-// 4. Pedimos la preferencia con el monto que eligió el usuario
+
 try {
     $preferencia = (new PreferenceClient())->create([
         'items' => [[
             'id'          => 'donacion-' . $donacionId,
             'title'       => $this->config->titulo,
             'quantity'    => 1,
-            'unit_price'  => $monto,          // <- acá entra el monto variable
+            'unit_price'  => $monto,          
             'currency_id' => 'ARS',
         ]],
         'external_reference' => (string) $donacionId,
@@ -131,7 +129,7 @@ try {
             'failure' => site_url('donar/fallo'),
             'pending' => site_url('donar/pendiente'),
         ],
-        // 'auto_return' => 'approved',
+
     ]);
 } catch (MPApiException $e) {
     log_message('error', 'MP: ' . json_encode($e->getApiResponse()->getContent()));
@@ -140,19 +138,19 @@ try {
     return redirect()->back()->withInput()->with('error', 'No se pudo iniciar el pago. Probá de nuevo.');
 }
 
-// 5. Guardamos el id de la preferencia y mandamos al usuario a pagar
+
 $this->donaciones->update($donacionId, ['preference_id' => $preferencia->id]);
 
 return redirect()->to($preferencia->init_point);
 
-        // 4. Pedimos la preferencia con el monto que eligió el usuario
+       
         try {
             $preferencia = (new PreferenceClient())->create([
                 'items' => [[
                     'id'          => 'donacion-' . $donacionId,
                     'title'       => $this->config->titulo,
                     'quantity'    => 1,
-                    'unit_price'  => $monto,          // <- acá entra el monto variable
+                    'unit_price'  => $monto,          
                     'currency_id' => 'ARS',
                 ]],
                 'external_reference' => (string) $donacionId,
@@ -170,13 +168,13 @@ return redirect()->to($preferencia->init_point);
             return redirect()->back()->withInput()->with('error', 'No se pudo iniciar el pago. Probá de nuevo.');
         }
 
-        // 5. Guardamos el id de la preferencia y mandamos al usuario a pagar
+        
         $this->donaciones->update($donacionId, ['preference_id' => $preferencia->id]);
 
         return redirect()->to($preferencia->init_point);
     }
 
-    // GET /donar/exito, /donar/fallo y /donar/pendiente
+    
     public function exito()     { return $this->volver(); }
     public function fallo()     { return $this->volver(); }
     public function pendiente() { return $this->volver(); }
@@ -197,7 +195,7 @@ return redirect()->to($preferencia->init_point);
         return view('donaciones/resultado', ['donacion' => $donacion]);
     }
 
-    // Consulta el pago en Mercado Pago y actualiza la donación.
+    
     private function sincronizarPago(string $paymentId): ?array
     {
         $this->iniciarMercadoPago();
@@ -214,9 +212,9 @@ return redirect()->to($preferencia->init_point);
             return null;
         }
 
-        $estado = $pago->status;   // approved, pending, rejected...
+        $estado = $pago->status;   
 
-        // Control extra: lo que se cobró tiene que ser lo que se guardó
+        
         if (abs((float) $pago->transaction_amount - (float) $donacion['monto']) > 0.01) {
             log_message('error', "Donación {$donacion['id']}: el monto pagado no coincide");
             $estado = 'monto_distinto';
@@ -230,11 +228,11 @@ return redirect()->to($preferencia->init_point);
         return $this->donaciones->find($donacion['id']);
     }
 
-    // POST /donaciones/webhook
+    
     public function webhook()
     {
         $tipo   = $this->request->getGet('type');
-        $dataId = $this->request->getGet('data_id');   // llega como data.id
+        $dataId = $this->request->getGet('data_id');   
 
         if (! $this->firmaValida($dataId)) {
             return $this->response->setStatusCode(401);

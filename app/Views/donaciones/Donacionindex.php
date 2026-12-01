@@ -3,7 +3,6 @@
 
     <h1>Hacé tu donación</h1>
 
-    <!-- AQUÍ SE MUESTRAN LOS ERRORES OCULTOS -->
     <?php if (session()->getFlashdata('error')): ?>
         <p style="color: #ff6b6b; font-weight: bold;">
             <?= esc(session()->getFlashdata('error')) ?>
@@ -17,7 +16,7 @@
             <?php endforeach; ?>
         </ul>
     <?php endif; ?>
-    <!-- FIN DEL BLOQUE DE ERRORES -->
+
 
     <p>Llevamos recaudado: <b>$<?= number_format($total, 2) ?></b>. ¡Gracias!</p>
 
@@ -68,7 +67,7 @@
 </div>
 
 <script>
-    // Comodidad: si el usuario escribe un monto, se marca "Otro monto" solo
+
     document.getElementById('monto_libre').addEventListener('input', function() {
         document.getElementById('opcion_otro').checked = true;
     });
