@@ -27,3 +27,11 @@ body.fondo-mis-dibujos {
     background-color: rgba(255, 255, 255, 0.96);
     border-radius: 12px;
 }
+
+body.fondo-donaciones {
+    background-color: #09ff19;
+    background-image: 
+        linear-gradient(to right, rgba(33, 37, 41, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(33, 37, 41, 0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+}

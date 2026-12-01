@@ -2,6 +2,11 @@
 
 namespace App\Controllers;
 
+// Forzamos la carga de Composer para que reconozca el SDK de Mercado Pago
+if (is_file(ROOTPATH . 'vendor/autoload.php')) {
+    require_once ROOTPATH . 'vendor/autoload.php';
+}
+
 use App\Models\DonacionModel;
 use MercadoPago\Client\Payment\PaymentClient;
 use MercadoPago\Client\Preference\PreferenceClient;
@@ -15,19 +20,22 @@ class Donaciones extends BaseController
 
     public function __construct()
     {
-        MercadoPagoConfig::setAccessToken(env('MP_ACCESS_TOKEN'));
-        MercadoPagoConfig::setRuntimeEnviroment(MercadoPagoConfig::LOCAL); // solo para probar
-
         $this->donaciones = new DonacionModel();
         $this->config     = config('Donaciones');
+    }
+
+    private function iniciarMercadoPago(): void
+    {
+        MercadoPagoConfig::setAccessToken((string) env('MP_ACCESS_TOKEN'));
+        MercadoPagoConfig::setRuntimeEnvironment(MercadoPagoConfig::LOCAL); // solo para probar
     }
 
     // GET /donar
     public function index()
     {
-        return view('donaciones/index', [
-            'config' => $this->config,
-            'total'  => $this->donaciones->totalRecaudado(),
+        return view('donaciones/Donacionindex', [
+            'config'  => $this->config,
+            'total'   => $this->donaciones->totalRecaudado(),
             'ultimas' => $this->donaciones->ultimasAprobadas(),
         ]);
     }
@@ -63,6 +71,8 @@ class Donaciones extends BaseController
     // POST /donar
     public function crear()
     {
+        $this->iniciarMercadoPago();
+
         // 1. El monto: lo elige el usuario, pero lo controla el servidor
         $monto = $this->leerMonto();
         $min   = $this->config->minimo;
@@ -151,6 +161,8 @@ class Donaciones extends BaseController
     // Consulta el pago en Mercado Pago y actualiza la donación.
     private function sincronizarPago(string $paymentId): ?array
     {
+        $this->iniciarMercadoPago();
+
         try {
             $pago = (new PaymentClient())->get((int) $paymentId);
         } catch (MPApiException $e) {
@@ -211,8 +223,8 @@ class Donaciones extends BaseController
         }
 
         $manifiesto = "id:{$dataId};request-id:{$requestId};ts:{$partes['ts']};";
-        $esperado   = hash_hmac('sha256', $manifiesto, env('MP_WEBHOOK_SECRET'));
+        $esperado   = hash_hmac('sha256', $manifiesto, (string) env('MP_WEBHOOK_SECRET'));
 
         return hash_equals($esperado, $partes['v1']);
     }
-}   // <- cierra la clase Donaciones
+}

@@ -20,6 +20,7 @@ $routes->get('register', 'Auth::register');
 $routes->post('register', 'Auth::processRegister');
 $routes->get('subir', 'Subir::formulario'); // Muestra la vista con el formulario
 $routes->post('subir', 'Subir::index');     
+$routes->get('Donacionindex', 'Donaciones::index');
 $routes->get('donar', 'Donaciones::index');              // formulario
 $routes->post('donar', 'Donaciones::crear');             // valida el monto y va a Mercado Pago
 $routes->get('donar/exito', 'Donaciones::exito');        // vuelve de Mercado Pago
