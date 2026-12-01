@@ -1,6 +1,6 @@
 <?= $this->include('templates/header') ?>
 <div style="color: white;">
-
+<div style=align-items: center>
     <h1>Hacé tu donación</h1>
 
     <!-- AQUÍ SE MUESTRAN LOS ERRORES OCULTOS -->
@@ -73,5 +73,4 @@
         document.getElementById('opcion_otro').checked = true;
     });
 </script>
-
 <?= $this->include('templates/footer') ?>
