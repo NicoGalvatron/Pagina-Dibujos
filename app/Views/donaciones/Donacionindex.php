@@ -1,6 +1,6 @@
 <?= $this->include('templates/header') ?>
-
 <div style="color: white;">
+
     <h1>Hacé tu donación</h1>
 
     <!-- AQUÍ SE MUESTRAN LOS ERRORES OCULTOS -->

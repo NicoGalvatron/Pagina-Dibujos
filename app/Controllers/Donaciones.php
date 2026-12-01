@@ -105,6 +105,45 @@ class Donaciones extends BaseController
             'monto'      => $monto,
             'estado'     => 'creada',
         ]);
+  // 3. Guardamos la donación ANTES de ir a Mercado Pago
+  $donacionId = $this->donaciones->insert([
+    'usuario_id' => session('usuario_id'),     // null si no inició sesión
+    'nombre'     => trim((string) $this->request->getPost('nombre')) ?: null,
+    'email'      => trim((string) $this->request->getPost('email')) ?: null,
+    'mensaje'    => trim((string) $this->request->getPost('mensaje')) ?: null,
+    'monto'      => $monto,
+    'estado'     => 'creada',
+]);
+
+// 4. Pedimos la preferencia con el monto que eligió el usuario
+try {
+    $preferencia = (new PreferenceClient())->create([
+        'items' => [[
+            'id'          => 'donacion-' . $donacionId,
+            'title'       => $this->config->titulo,
+            'quantity'    => 1,
+            'unit_price'  => $monto,          // <- acá entra el monto variable
+            'currency_id' => 'ARS',
+        ]],
+        'external_reference' => (string) $donacionId,
+        'back_urls' => [
+            'success' => site_url('donar/exito'),
+            'failure' => site_url('donar/fallo'),
+            'pending' => site_url('donar/pendiente'),
+        ],
+        // 'auto_return' => 'approved',
+    ]);
+} catch (MPApiException $e) {
+    log_message('error', 'MP: ' . json_encode($e->getApiResponse()->getContent()));
+    $this->donaciones->update($donacionId, ['estado' => 'error']);
+
+    return redirect()->back()->withInput()->with('error', 'No se pudo iniciar el pago. Probá de nuevo.');
+}
+
+// 5. Guardamos el id de la preferencia y mandamos al usuario a pagar
+$this->donaciones->update($donacionId, ['preference_id' => $preferencia->id]);
+
+return redirect()->to($preferencia->init_point);
 
         // 4. Pedimos la preferencia con el monto que eligió el usuario
         try {
