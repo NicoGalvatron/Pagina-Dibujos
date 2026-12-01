@@ -3,6 +3,22 @@
 <div style="color: white;">
     <h1>Hacé tu donación</h1>
 
+    <!-- AQUÍ SE MUESTRAN LOS ERRORES OCULTOS -->
+    <?php if (session()->getFlashdata('error')): ?>
+        <p style="color: #ff6b6b; font-weight: bold;">
+            <?= esc(session()->getFlashdata('error')) ?>
+        </p>
+    <?php endif; ?>
+
+    <?php if (session()->getFlashdata('errors')): ?>
+        <ul style="color: #ff6b6b;">
+            <?php foreach (session()->getFlashdata('errors') as $error): ?>
+                <li><?= esc($error) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+    <!-- FIN DEL BLOQUE DE ERRORES -->
+
     <p>Llevamos recaudado: <b>$<?= number_format($total, 2) ?></b>. ¡Gracias!</p>
 
     <form action="<?= site_url('donar') ?>" method="post">

@@ -27,7 +27,7 @@ class Donaciones extends BaseController
     private function iniciarMercadoPago(): void
     {
         MercadoPagoConfig::setAccessToken((string) env('MP_ACCESS_TOKEN'));
-        MercadoPagoConfig::setRuntimeEnvironment(MercadoPagoConfig::LOCAL); // solo para probar
+        MercadoPagoConfig::setRuntimeEnviroment(MercadoPagoConfig::LOCAL); // solo para probar
     }
 
     // GET /donar
