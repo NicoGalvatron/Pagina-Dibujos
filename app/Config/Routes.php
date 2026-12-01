@@ -18,15 +18,15 @@ $routes->post('login', 'Auth::processLogin');
 $routes->get('logout', 'Auth::logout');
 $routes->get('register', 'Auth::register'); 
 $routes->post('register', 'Auth::processRegister');
-$routes->get('subir', 'Subir::formulario'); // Muestra la vista con el formulario
+$routes->get('subir', 'Subir::formulario'); 
 $routes->post('subir', 'Subir::index');     
 $routes->get('Donacionindex', 'Donaciones::index');
-$routes->get('donar', 'Donaciones::index');              // formulario
-$routes->post('donar', 'Donaciones::crear');             // valida el monto y va a Mercado Pago
-$routes->get('donar/exito', 'Donaciones::exito');        // vuelve de Mercado Pago
+$routes->get('donar', 'Donaciones::index');              
+$routes->post('donar', 'Donaciones::crear');             
+$routes->get('donar/exito', 'Donaciones::exito');        
 $routes->get('donar/fallo', 'Donaciones::fallo');
 $routes->get('donar/pendiente', 'Donaciones::pendiente');
-$routes->post('donaciones/webhook', 'Donaciones::webhook');  // lo llama Mercado Pago
+$routes->post('donaciones/webhook', 'Donaciones::webhook');  
 
 
 // 1. RUTAS DE AUTENTICACIÓN DE USUARIO

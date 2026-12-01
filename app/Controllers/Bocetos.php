@@ -14,7 +14,7 @@ class Bocetos extends BaseController
         ->orderBy('fecha_publicacion', 'DESC')
         ->findAll();
 
-        // Envía los datos a tu vista app/Views/drawings/Dibujos.php
+
         return view('drawings/Bocetos', [
             'publicaciones' => $publicaciones
         ]);

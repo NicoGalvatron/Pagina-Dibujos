@@ -9,7 +9,7 @@ class Subir extends BaseController
 {
     public function index()
     {
-        // 1. Verificar que el usuario haya iniciado sesión
+      
         $usuarioId = session()->get('id') ?? session()->get('usuario_id'); 
 
         if (!$usuarioId) {
@@ -21,7 +21,6 @@ class Subir extends BaseController
         $etiquetasTexto = $this->request->getPost('etiquetas');
         $imagen = $this->request->getFile('imagen');
 
-        // 2. AQUÍ VA EL MAPEO (reemplaza $categoriasPermitidas)
         $mapaCategorias = [
             'Dibujos'       => 1,
             'Comics'        => 2,
@@ -36,15 +35,15 @@ class Subir extends BaseController
         $categoriaId = $mapaCategorias[$categoria];
 
         if ($imagen && $imagen->isValid() && ! $imagen->hasMoved()) {
-            // 3. Obtener metadatos ANTES de mover el archivo
+
             $tipoImagen  = $imagen->getClientMimeType();
             $tamanoBytes = $imagen->getSize();
             $nuevoNombre = $imagen->getRandomName();
 
-            // 4. Mover el archivo físico a public/uploads/Categoria/
+            
             $imagen->move(FCPATH . 'uploads/' . $categoria, $nuevoNombre);
 
-            // 5. Guardar el registro en MySQL usando 'categoria_id'
+
             $publicacionModel = new PublicacionModel();
             $publicacionModel->save([
                 'usuario_id'     => $usuarioId,
@@ -55,7 +54,7 @@ class Subir extends BaseController
                 'tamano_bytes'   => $tamanoBytes
             ]);
 
-            // 6. Guardar las etiquetas asociadas a la publicación
+ 
             $publicacionId = $publicacionModel->getInsertID();
             if (!empty($etiquetasTexto)) {
                 $etiquetaModel = new EtiquetaModel();
