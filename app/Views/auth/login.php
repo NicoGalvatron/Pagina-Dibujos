@@ -1,6 +1,6 @@
 <?= view('templates/header') ?>
 
-<div>
+<div style="color: white;">
     <div>
         <div>
             <h3>Iniciar Sesión</h3>

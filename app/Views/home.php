@@ -11,6 +11,7 @@
         <a href="<?= site_url('drawingindex') ?>" class="btn btn-dark btn-lg px-4 shadow-sm">
             Ir a mis dibujos
         </a>
+        
     <?php else: ?>
         <h1 class="display-4 fw-bold text-dark mb-3" style="text-shadow: 0 2px 10px rgba(255, 255, 255, 0.9);">
             ¡Bienvenido a Mi Página de Dibujos!

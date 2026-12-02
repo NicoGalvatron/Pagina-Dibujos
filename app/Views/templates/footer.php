@@ -4,7 +4,7 @@
     <div class="container d-flex justify-content-between align-items-center">
         <small><?= date('Y') ?> - Todos los derechos reservados.</small>
         
-        <a href="<?= site_url('donar') ?>" class="btn btn-info btn-sm text-white fw-bold py-0 px-2">
+        <a href="<?= site_url('donar') ?>" class="btn btn-info btn-md text-black fw-bold py10 px-200">
     Donar
 </a>
     </div>
