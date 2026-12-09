@@ -4,7 +4,7 @@ namespace App\Controllers;
 
 use App\Models\PublicacionModel;
 
-class Dibujos extends BaseController
+class Comics extends BaseController
 {
     public function index()
     {
