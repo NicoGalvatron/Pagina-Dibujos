@@ -16,12 +16,6 @@
         
         <div class="d-flex align-items-center text-white">
     <?php if (session()->get('isLoggedIn')): ?>
-        
-        <?php if (url_is('drawingindex*')): ?>
-            <a href="<?= site_url('/') ?>" class="btn btn-dark btn-sm me-2">Volver al inicio</a>
-        <?php else: ?>
-            <a href="<?= site_url('drawingindex') ?>" class="btn btn-outline-light btn-sm me-2">Dibujos Mios</a>
-        <?php endif; ?>
 
         <span class="me-3 small">Bienvenido <?= esc(strtok(session()->get('name') ?? '', ' ')) ?>!!!</span>
         <a href="<?= site_url('logout') ?>" class="btn btn-outline-danger btn-sm">Cerrar Sesión</a>
