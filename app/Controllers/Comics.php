@@ -4,18 +4,24 @@ namespace App\Controllers;
 
 use App\Models\PublicacionModel;
 
-class Comics extends BaseController
+class Dibujos extends BaseController
 {
-    public function index(): string
+    public function index()
     {
+        $usuarioId = session()->get('id') ?? session()->get('usuario_id');
+
+        if (!$usuarioId) {
+            return redirect()->to(site_url('login'))->with('error', 'Debes iniciar sesión.');
+        }
+
         $publicacionModel = new PublicacionModel();
 
-        $publicaciones = $publicacionModel->where('categoria_id', 2)
-        ->orderBy('fecha_publicacion', 'DESC')
-        ->findAll();
+        $data['publicaciones'] = $publicacionModel
+            ->where('usuario_id', $usuarioId)
+            ->where('categoria_id', 2)
+            ->orderBy('fecha_publicacion', 'DESC')
+            ->findAll();
 
-        return view('drawings/Comics', [
-            'publicaciones' => $publicaciones
-        ]);
+            return view('drawings/Comics', $data);
     }
 }

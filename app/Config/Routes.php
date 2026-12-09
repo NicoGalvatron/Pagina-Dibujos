@@ -27,6 +27,8 @@ $routes->get('donar/exito', 'Donaciones::exito');
 $routes->get('donar/fallo', 'Donaciones::fallo');
 $routes->get('donar/pendiente', 'Donaciones::pendiente');
 $routes->post('donaciones/webhook', 'Donaciones::webhook');  
+$routes->get('feed', 'Feed::index');
+$routes->post('feed/comentar', 'Feed::comentar');
 
 
 // 1. RUTAS DE AUTENTICACIÓN DE USUARIO
